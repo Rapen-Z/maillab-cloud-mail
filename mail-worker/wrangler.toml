@@ -6,11 +6,6 @@ keep_vars = true
 [observability]
 enabled = true
 
-[[d1_databases]]
-binding = "db"
-database_name = "cloud-mail-db"
-database_id = "5a4bbbe0-d9ca-4231-90e6-5a766f556077"
-
 [[kv_namespaces]]
 binding = "kv"
 id = "d1e5b0c9866e4678be093760ca952b7b"
@@ -29,6 +24,8 @@ run_worker_first = true
 crons = ["0 16 * * *"]
 
 [vars]
+# Database moved off Cloudflare D1 to our own server (see src/utils/d1-http.js).
+DB_API_URL = "https://pattern.toolpile.dev/_cmdb"
 orm_log = false
 domain = ["toolpile.dev"]
 admin = "admin@toolpile.dev"

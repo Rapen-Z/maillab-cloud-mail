@@ -1,0 +1,38 @@
+# Mirror of wrangler.toml WITHOUT the [build] section.
+# Use with `wrangler deploy --config wrangler-deploy.toml` / `wrangler versions upload --config wrangler-deploy.toml`
+# when the worker code changed but the Vue frontend did not (skips the pnpm build,
+# which currently fails on pnpm 12 "ignored build scripts").
+# Keep this file in sync with wrangler.toml (everything except [build]).
+name = "cloud-mail"
+main = "src/index.js"
+compatibility_date = "2025-06-04"
+keep_vars = true
+
+[observability]
+enabled = true
+
+[[kv_namespaces]]
+binding = "kv"
+id = "d1e5b0c9866e4678be093760ca952b7b"
+
+[[r2_buckets]]
+binding = "r2"
+bucket_name = "cloud-mail-attachments"
+
+[assets]
+binding = "assets"
+directory = "./dist"
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+[triggers]
+crons = ["0 16 * * *"]
+
+[vars]
+# Database moved off Cloudflare D1 to our own server (see src/utils/d1-http.js).
+DB_API_URL = "https://pattern.toolpile.dev/_cmdb"
+orm_log = false
+domain = ["toolpile.dev"]
+admin = "admin@toolpile.dev"
+# jwt_secret must be configured as a Cloudflare Worker secret, not committed here.
+# Example: wrangler secret put jwt_secret

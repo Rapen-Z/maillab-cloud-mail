@@ -5,8 +5,11 @@ import verifyRecordService from './service/verify-record-service';
 import emailService from './service/email-service';
 import kvObjService from './service/kv-obj-service';
 import oauthService from "./service/oauth-service";
+import { withRemoteDb } from './utils/d1-http';
 export default {
 	 async fetch(req, env, ctx) {
+
+		env = withRemoteDb(env);
 
 		const url = new URL(req.url)
 
@@ -22,8 +25,11 @@ export default {
 
 		return env.assets.fetch(req);
 	},
-	email: email,
+	async email(message, env, ctx) {
+		return email(message, withRemoteDb(env), ctx);
+	},
 	async scheduled(c, env, ctx) {
+		env = withRemoteDb(env);
 		await verifyRecordService.clearRecord({ env })
 		await userService.resetDaySendCount({ env })
 		await emailService.completeReceiveAll({ env })
